@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบออเดอร์ - หจก.ระนองออนไลน์ (Cloud Version)</title>
+  <style>
+    :root {
+      --primary: #007bff;
+      --secondary: #6c757d;
+      --success: #28a745;
+      --danger: #dc3545;
+      --bg: #f8f9fa;
+    }
+
+    body {
+      font-family: 'Tahoma', sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      margin: 0 auto 20px auto;
+      max-width: 550px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h2 {
+      color: #333;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      margin: 5px 0 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    .summary-box {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #90caf9;
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+    }
+
+    .search-box {
+      background: #f1f3f4;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    .item {
+      background: #fafafa;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border-left: 5px solid #ddd;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .price-input {
+      width: 80px !important;
+      margin: 0 !important;
+      text-align: right;
+    }
+
+    .total-display {
+      font-size: 24px;
+      color: var(--success);
+      font-weight: bold;
+      text-align: center;
+      margin-top: 20px;
+      padding: 10px;
+      border: 2px dashed var(--success);
+      border-radius: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    .next {
+      background: var(--primary);
+    }
+
+    .back {
+      background: var(--secondary);
+    }
+
+    .history-card {
+      background: #fff;
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-left: 4px solid var(--primary);
+    }
+
+    #detailModal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10001;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 450px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    #loadingOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+
+    .spinner {
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid var(--primary);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* -------------------------------------
+       แก้ไขส่วนปริ้น (Print CSS) ให้จัดหน้าได้สวยงาม
+       ------------------------------------- */
+    @media print {
+      @page {
+        margin: 10mm;
+        size: A4 portrait;
+      }
+
+      #main-ui,
+      #loadingOverlay,
+      #detailModal {
+        display: none !important;
+      }
+
+      #printArea {
+        display: block !important;
+        width: 100%;
+      }
+
+      .ticket {
+        width: 100%;
+        height: 46vh;
+        /* บังคับให้อยู่ใน 1 แผ่น (46 + 46 = 92% เผื่อขอบแล้ว) */
+        padding: 20px;
+        box-sizing: border-box;
+        border: 2px dashed #444;
+        /* ตีกรอบเส้นประให้อ่านง่าย */
+        border-radius: 15px;
+        margin-bottom: 2vh;
+        /* ช่องว่างระหว่างใบร้านกับใบลูกค้า */
+        position: relative;
+        page-break-inside: avoid;
+        font-family: 'Tahoma', sans-serif;
+      }
+
+      .items-table {
+        width: 100%;
+        margin-top: 15px;
+        font-size: 15px;
+        border-collapse: collapse;
+      }
+
+      .items-table th {
+        border-bottom: 2px solid #000;
+        padding-bottom: 5px;
+      }
+
+      .items-table td {
+        border-bottom: 1px solid #ddd;
+        padding: 8px 0;
+      }
+
+      .total-print {
+        font-size: 20px;
+        font-weight: bold;
+        text-align: right;
+        border-top: 2px solid #000;
+        padding-top: 10px;
+        margin-top: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="loadingOverlay" class="hidden">
+    <div class="spinner"></div>
+    <p>กำลังเชื่อมต่อระบบ Cloud...</p>
+  </div>
+
+  <div id="detailModal" class="hidden">
+    <div class="modal-content">
+      <h3 style="border-bottom: 2px solid var(--primary); padding-bottom: 10px;">รายละเอียดออเดอร์</h3>
+      <div id="modalBody"></div>
+      <button onclick="closeModal()" style="background: var(--danger); margin-top: 15px;">ปิด</button>
+    </div>
+  </div>
+
+  <div id="main-ui">
+    <!-- หน้าที่ 1 -->
+    <div class="container" id="page1">
+      <h2>📝 รับงานปัก (Cloud)</h2>
+      <div class="row">
+        <div style="flex:1">
+          <label>📅 วันที่รับออเดอร์:</label>
+          <input id="order_date" type="text" readonly style="background:#eee;">
+        </div>
+      </div>
+      <input id="fname" type="text" placeholder="ชื่อ">
+      <input id="lname" type="text" placeholder="นามสกุล">
+      <div class="row">
+        <input id="school" type="text" placeholder="ชื่อโรงเรียน">
+        <input id="sch_short" type="text" style="width: 40%;" placeholder="อักษรย่อ">
+      </div>
+      <input id="phone" type="tel" placeholder="เบอร์โทรศัพท์">
+      <label>⏰ วันที่นัดรับ:</label>
+      <input id="appoint_date" type="text" placeholder="วว/ดด/ปปปป" maxlength="10" oninput="formatInputDate(this)">
+
+      <button class="next" onclick="nextPage(2)">เลือกรายการสินค้า ➔</button>
+
+      <div class="summary-box">
+        <div><small>ยอดขายวันนี้</small><br><strong id="dailySum"
+            style="color:var(--success); font-size:18px;">0</strong></div>
+        <div style="border-left:1px solid #90caf9;"></div>
+        <div><small>ยอดขายทั้งหมด</small><br><strong id="totalSum"
+            style="color:var(--primary); font-size:18px;">0</strong></div>
+      </div>
+
+      <div class="search-box">
+        <strong>🔍 ค้นหาออเดอร์</strong>
+        <input type="text" id="searchKeyword" placeholder="พิมพ์ชื่อลูกค้า..." onkeyup="filterHistory()">
+        <div id="history-list" style="margin-top:10px; max-height: 250px; overflow-y: auto;"></div>
+        <button onclick="displayHistory()" style="background:var(--secondary); font-size:13px; padding:8px;">🔄
+          อัปเดตข้อมูลล่าสุด (รีเฟรช)</button>
+      </div>
+    </div>
+
+    <!-- หน้าที่ 2 -->
+    <div class="container hidden" id="page2">
+      <h2>👕 รายการสินค้า</h2>
+      <div class="item">
+        <label><input type="checkbox" id="stu"> เสื้อนักเรียน</label>
+        <div class="row"><input id="stu_qty" type="number" placeholder="จำนวน"><input id="stu_size"
+            placeholder="ไซส์"><input id="stu_brand" placeholder="ยี่ห้อ"></div>
+      </div>
+      <div class="item">
+        <label><input type="checkbox" id="pe"> เสื้อพละ</label>
+        <div class="row"><input id="pe_qty" type="number" placeholder="จำนวน"><input id="pe_size"
+            placeholder="ไซส์"><input id="pe_brand" placeholder="ยี่ห้อ"></div>
+      </div>
+      <div class="item">
+        <label><input type="checkbox" id="scout"> เสื้อลูกเสือ</label>
+        <div class="row"><input id="scout_qty" type="number" placeholder="จำนวน"><input id="scout_size"
+            placeholder="ไซส์"><input id="scout_brand" placeholder="ยี่ห้อ"></div>
+      </div>
+      <div class="item">
+        <label><input type="checkbox" id="cap"> 🧢 ปักหมวก</label>
+        <div class="row"><input id="cap_qty" type="number" placeholder="จำนวน"><input id="cap_color"
+            placeholder="สี"><input id="cap_size" placeholder="ไซส์"></div>
+      </div>
+      <div class="item">
+        <label><input type="checkbox" id="other"> 👕 เสื้ออื่นๆ</label>
+        <div class="row"><input id="other_qty" type="number" placeholder="จำนวน"><input id="other_size"
+            placeholder="ไซส์"><input id="other_brand" placeholder="ยี่ห้อ"></div>
+      </div>
+
+      <label>🎒 ของที่นำมาด้วย:</label>
+      <div
+        style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #eee; padding: 10px; border-radius: 8px;">
+        <label><input type="checkbox" class="extra-check" value="โลโก้"> โลโก้</label>
+        <label><input type="checkbox" class="extra-check" value="ป้ายลูกเสือ"> ป้ายลูกเสือ</label>
+        <label><input type="checkbox" class="extra-check" value="ป้าย รร."> ป้าย รร. </label>
+        <label><input type="checkbox" class="extra-check" value="ป้ายพร้อม"> ป้ายพร้อม</label>
+      </div>
+
+      <button class="back" onclick="nextPage(1)">ย้อนกลับ</button>
+      <button class="next" onclick="nextPage(3)">คำนวณราคา ➔</button>
+    </div>
+
+    <!-- หน้าที่ 3 -->
+    <div class="container hidden" id="page3">
+      <h2>🧵 งานปักและราคา</h2>
+      <div id="emb-items-container"></div>
+      <div class="total-display">รวมทั้งสิ้น: <span id="totalPrice">0</span> บาท</div>
+
+      <button onclick="resetApp()" style="background: var(--secondary);">🏠 กลับหน้าแรก (รับงานใหม่)</button>
+
+      <button class="back" onclick="nextPage(2)">ย้อนกลับ</button>
+      <button id="saveBtn" class="next" style="background: var(--success);" onclick="printAndSave()">🖨️
+        พิมพ์และบันทึก</button>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxN4SB1W6N19KkMMSaczsJtSzeheTRGcRZqZ2DVbMrjl1rCl4cd_B2RvtEm5rR04Gmo/exec";
+
+    let cloudData = [];
+    const embTypes = [
+      { id: 'p1', label: 'ปักชื่อ' }, { id: 'p2', label: 'ปักจุด' }, { id: 'p3', label: 'ปักป้าย รร.' },
+      { id: 'p4', label: 'ปักตรา' }, { id: 'p5', label: 'ปักดาว' }, { id: 'p6', label: 'ปักขีดยาว' },
+      { id: 'p8', label: 'เลาะเสื้อ' }, { id: 'p9', label: 'เย็บเสื้อ' }, { id: 'p10', label: 'อื่นๆ' }
+    ];
+
+    function formatInputDate(el) {
+      let val = el.value.replace(/\D/g, "");
+      if (val.length > 2 && val.length <= 4) el.value = val.slice(0, 2) + "/" + val.slice(2);
+      else if (val.length > 4) el.value = val.slice(0, 2) + "/" + val.slice(2, 4) + "/" + val.slice(4, 8);
+    }
+
+    function resetApp() {
+      if (confirm("ต้องการรับงานใหม่ใช่หรือไม่? (ข้อมูลที่ยังไม่บันทึกจะหายไป)")) {
+        location.reload();
+      }
+    }
+
+    window.onload = () => {
+      const today = new Date();
+      const dd = String(today.getDate()).padStart(2, '0');
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const yyyy = today.getFullYear() + 543;
+      document.getElementById('order_date').value = `${dd}/${mm}/${yyyy}`;
+
+      const container = document.getElementById('emb-items-container');
+      container.innerHTML = embTypes.map(item => `
+        <div class="item">
+            <div class="row" style="justify-content: space-between;">
+                <label style="margin:0;"><input type="checkbox" class="emb-check" data-id="${item.id}" onchange="calcTotal()"> ${item.label}</label>
+                <input type="number" id="price_${item.id}" class="price-input" placeholder="0" oninput="calcTotal()">
+            </div>
+        </div>`).join('');
+      displayHistory();
+    };
+
+    function calcTotal() {
+      let total = 0;
+      embTypes.forEach(item => {
+        if (document.querySelector(`.emb-check[data-id="${item.id}"]`).checked)
+          total += parseFloat(document.getElementById(`price_${item.id}`).value) || 0;
+      });
+      document.getElementById('totalPrice').innerText = total;
+    }
+
+    function nextPage(p) {
+      document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+      document.getElementById("page" + p).classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    async function saveOrder() {
+      if (!SCRIPT_URL) {
+        alert("กรุณาใส่ลิงก์ SCRIPT_URL ในโค้ดก่อนใช้งานครับ");
+        return;
+      }
+
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+
+      const items = [];
+      if (document.getElementById('stu').checked) items.push(`เสื้อนร.(${document.getElementById('stu_brand').value})`);
+      if (document.getElementById('pe').checked) items.push(`เสื้อพละ(${document.getElementById('pe_brand').value})`);
+      if (document.getElementById('scout').checked) items.push(`เสื้อลูกเสือ(${document.getElementById('scout_brand').value})`);
+      if (document.getElementById('cap').checked) items.push(`หมวก(${document.getElementById('cap_color').value})`);
+      if (document.getElementById('other').checked) items.push(`เสื้ออื่นๆ(${document.getElementById('other_brand').value})`);
+
+      const embTxt = [];
+      embTypes.forEach(item => {
+        if (document.querySelector(`.emb-check[data-id="${item.id}"]`).checked)
+          embTxt.push(`${item.label}(${document.getElementById(`price_${item.id}`).value}บ.)`);
+      });
+
+      const extras = Array.from(document.querySelectorAll('.extra-check:checked')).map(e => e.value);
+
+      const order = {
+        id: "ID-" + Date.now(),
+        name: document.getElementById('fname').value + " " + document.getElementById('lname').value,
+        phone: document.getElementById('phone').value,
+        appointDate: document.getElementById('appoint_date').value,
+        details: items.join(', '),
+        emb: embTxt.join(', '),
+        total: document.getElementById('totalPrice').innerText,
+        orderDate: document.getElementById('order_date').value,
+        extras: extras.join(', ')
+      };
+
+      try {
+        await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(order) });
+
+        setTimeout(() => {
+          displayHistory();
+          saveBtn.disabled = false;
+          alert("บันทึกข้อมูลเรียบร้อยแล้ว!");
+        }, 1500);
+      } catch (e) {
+        alert("บันทึกล้มเหลว กรุณาตรวจสอบอินเทอร์เน็ต");
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function displayHistory() {
+      if (!SCRIPT_URL) return;
+
+      const historyList = document.getElementById('history-list');
+      const loader = document.getElementById('loadingOverlay');
+      loader.classList.remove('hidden');
+
+      try {
+        const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
+        cloudData = await res.json();
+
+        let todaySum = 0, allSum = 0;
+        const todayStr = document.getElementById('order_date').value;
+
+        cloudData.forEach(o => {
+          let amt = parseFloat(o.total) || 0;
+          allSum += amt;
+          if (o.orderDate === todayStr) todaySum += amt;
+        });
+
+        document.getElementById('dailySum').innerText = todaySum.toLocaleString();
+        document.getElementById('totalSum').innerText = allSum.toLocaleString();
+        filterHistory();
+      } catch (e) {
+        historyList.innerHTML = "<p style='text-align:center; color:red; font-weight:bold;'>เชื่อมต่อข้อมูลไม่สำเร็จ</p><p style='text-align:center; font-size:12px; color:#666;'>กรุณาตรวจสอบว่าตอน Deploy ได้ให้สิทธิ์ 'Anyone' (ทุกคน) หรือยัง</p>";
+      } finally {
+        loader.classList.add('hidden');
+      }
+    }
+
+    function filterHistory() {
+      const list = document.getElementById('history-list');
+      const keyword = document.getElementById('searchKeyword').value.toLowerCase();
+      const filtered = cloudData.filter(o => (o.name && o.name.toLowerCase().includes(keyword)) || (o.phone && o.phone.includes(keyword)));
+
+      if (filtered.length === 0) {
+        list.innerHTML = "<p style='text-align:center; color:#888;'>ไม่พบข้อมูล</p>";
+        return;
+      }
+
+      list.innerHTML = filtered.map((o) => {
+        const originalIndex = cloudData.indexOf(o);
+        return `<div class="history-card" onclick="showDetail(${originalIndex})">
+                    <div><strong>${o.name}</strong><br><small>${o.orderDate}</small></div>
+                    <b>${o.total}.-</b>
+                  </div>`;
+      }).join('');
+    }
+
+    function showDetail(i) {
+      const o = cloudData[i];
+      document.getElementById('modalBody').innerHTML = `
+        <p><b>วันที่รับงาน:</b> ${o.orderDate}</p>
+        <p><b>ลูกค้า:</b> ${o.name}</p>
+        <p><b>โทร:</b> ${o.phone || '-'}</p>
+        <p><b>นัดรับ:</b> ${o.appointDate || '-'}</p>
+        <p><b>สินค้า:</b> ${o.details}</p>
+        <p><b>งานปัก:</b> ${o.emb}</p>
+        <p><b>ของที่นำมา:</b> ${o.extras || '-'}</p>
+        <h4 style="color:var(--success); border-top:1px solid #ddd; padding-top:10px;">ยอดรวม: ${o.total} บาท</h4>`;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('detailModal').classList.add('hidden'); }
+
+    // จัดระเบียบข้อความในบิลให้อ่านง่าย
+    function generatePrint(label) {
+      const name = document.getElementById('fname').value + " " + document.getElementById('lname').value;
+      const extras = Array.from(document.querySelectorAll('.extra-check:checked')).map(e => e.value).join(', ');
+
+      let itemsRows = "";
+      if (document.getElementById('stu').checked) itemsRows += `<tr><td>เสื้อนร. (${document.getElementById('stu_brand').value})</td><td align="center">${document.getElementById('stu_qty').value}</td><td align="center">${document.getElementById('stu_size').value}</td></tr>`;
+      if (document.getElementById('pe').checked) itemsRows += `<tr><td>เสื้อพละ (${document.getElementById('pe_brand').value})</td><td align="center">${document.getElementById('pe_qty').value}</td><td align="center">${document.getElementById('pe_size').value}</td></tr>`;
+      if (document.getElementById('scout').checked) itemsRows += `<tr><td>เสื้อลูกเสือ (${document.getElementById('scout_brand').value})</td><td align="center">${document.getElementById('scout_qty').value}</td><td align="center">${document.getElementById('scout_size').value}</td></tr>`;
+      if (document.getElementById('cap').checked) itemsRows += `<tr><td>หมวก (${document.getElementById('cap_color').value})</td><td align="center">${document.getElementById('cap_qty').value}</td><td align="center">${document.getElementById('cap_size').value}</td></tr>`;
+      if (document.getElementById('other').checked) itemsRows += `<tr><td>เสื้ออื่นๆ (${document.getElementById('other_brand').value})</td><td align="center">${document.getElementById('other_qty').value}</td><td align="center">${document.getElementById('other_size').value}</td></tr>`;
+
+      let embRows = "";
+      embTypes.forEach(item => {
+        if (document.querySelector(`.emb-check[data-id="${item.id}"]`).checked) {
+          embRows += `<tr><td colspan="2">ปัก: ${item.label}</td><td align="right">${document.getElementById(`price_${item.id}`).value}.-</td></tr>`;
+        }
+      });
+
+      return `<div class="ticket">
+        <div style="text-align: center; margin-bottom: 15px;">
+            <h2 style="margin:0; font-size: 24px;">หจก.ระนองออนไลน์</h2>
+            <div style="font-size:14px; color:#555;">32/7 ถ.กำลังทรัพย์ จ.ระนอง | โทร. 077-813237</div>
+            <div style="position:absolute; top:20px; right:20px; border:2px solid #000; padding:5px 15px; font-weight:bold; font-size:16px; border-radius:8px;">${label}</div>
+        </div>
+        <table style="width:100%; font-size:16px; margin-bottom:15px;">
+            <tr><td><b>ชื่อลูกค้า:</b> ${name}</td><td align="right"><b>วันรับออเดอร์:</b> ${document.getElementById('order_date').value}</td></tr>
+            <tr><td><b>เบอร์โทร:</b> ${document.getElementById('phone').value}</td><td align="right"><b>วันที่นัดรับ:</b> ${document.getElementById('appoint_date').value}</td></tr>
+        </table>
+        
+        <b>รายการสินค้า</b>
+        <table class="items-table">
+            <tr bgcolor="#f2f2f2"><th align="left">รายการสินค้า</th><th align="center">จำนวน</th><th align="center">ไซส์</th></tr>
+            ${itemsRows}
+        </table>
+
+        <br><b>รายละเอียดงานปัก</b>
+        <table style="width:100%; font-size:15px; margin-top:5px; border-top:1px solid #ddd; padding-top:5px;">
+            ${embRows}
+        </table>
+
+        <div class="extra-print" style="margin-top:15px; font-size:15px; padding:8px; background:#f9f9f9; border-radius:5px;"><b>ของที่นำมาด้วย:</b> ${extras || '-'}</div>
+        
+        <div class="total-print">ยอดรวมทั้งสิ้น: <span style="font-size:26px;">${document.getElementById('totalPrice').innerText}</span> บาท</div>
+        <div style="font-size:12px; text-align:center; margin-top:20px; color:#666;">*** ขอบคุณที่ไว้วางใจใช้บริการ ***</div>
+    </div>`;
+    }
+
+    function printAndSave() {
+      saveOrder();
+      document.getElementById('printArea').innerHTML = generatePrint("สำหรับร้าน") + generatePrint("สำหรับลูกค้า");
+      setTimeout(() => { window.print(); }, 700);
+    }
+  </script>
+</body>
+
+</html>
